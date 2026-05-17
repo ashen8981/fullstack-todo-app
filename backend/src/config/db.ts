@@ -27,15 +27,17 @@ export const sequelize = new Sequelize(
 
 export const connectDB = async () => {
   try {
+    console.log("⏳ Connecting to Azure SQL...");
+
     await sequelize.authenticate();
 
-    console.log("✅ Azure SQL Database connected successfully");
+    console.log("✅ Azure SQL connected successfully");
 
     await sequelize.sync();
 
-    console.log("✅ Database models synced successfully");
+    console.log("✅ Models synced");
   } catch (error) {
-    console.error("❌ Database connection failed:", error);
+    console.error("❌ DB connection failed:", error);
     process.exit(1);
   }
 };
