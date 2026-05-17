@@ -9,4 +9,4 @@ COPY . .
 
 EXPOSE 3001
 
-CMD ["npx", "ts-node", "src/server.ts"]
+CMD ["npx", "ts-node", "src/server.ts"] 
