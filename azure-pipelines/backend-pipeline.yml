@@ -12,17 +12,16 @@ variables:
 - name: imageTag
   value: $(Build.BuildId)
 
-stages:
-
 # ================= BUILD & PUSH =================
+stages:
 - stage: Build
   displayName: Build and Push Docker Image
   jobs:
   - job: BuildJob
     pool:
       vmImage: ubuntu-latest
-    steps:
 
+    steps:
     - checkout: self
 
     # Login to Azure Container Registry
@@ -32,7 +31,7 @@ stages:
         command: login
         containerRegistry: acr-service-connection
 
-    # Build image
+    # Build Docker image
     - task: Docker@2
       displayName: Build Backend Image
       inputs:
@@ -44,7 +43,7 @@ stages:
           $(imageTag)
           latest
 
-    # Push image
+    # Push Docker image to ACR
     - task: Docker@2
       displayName: Push Backend Image
       inputs:
@@ -64,6 +63,7 @@ stages:
   - deployment: DeployBackend
     displayName: Deploy Backend
     environment: production
+
     pool:
       vmImage: ubuntu-latest
 
@@ -72,8 +72,9 @@ stages:
         deploy:
           steps:
 
+          # Deploy container to Azure Web App (NO SLOT)
           - task: AzureWebAppContainer@1
-            displayName: Deploy to Web App
+            displayName: Deploy to Web App (Production)
             inputs:
               azureSubscription: $(AZURE_SUBSCRIPTION)
               appName: $(BACKEND_APP_NAME)
