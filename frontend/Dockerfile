@@ -1,20 +1,38 @@
-# Use an official Node.js runtime as a parent image
-FROM node:14
+# Stage 1: Build React App
+FROM node:18-alpine AS build
 
-# Set the working directory to /app
 WORKDIR /app
 
-# Copy the package.json and package-lock.json for npm install
+# Copy package files first (better caching)
 COPY package*.json ./
 
-# Install the dependencies
-RUN npm install
+# Install dependencies
+RUN npm ci
 
-# Copy the rest of the frontend files into the container
+# Copy source code
 COPY . .
 
-# Expose port 3000 for the frontend
-EXPOSE 3000
+# Build-time API URL (important for your project)
+ARG REACT_APP_API_URL
 
-# Start the frontend application
-CMD ["npm", "start"]
+# Make it available during build
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
+
+# Build React production files
+RUN npm run build
+
+
+# Stage 2: Serve with Nginx
+FROM nginx:alpine
+
+# Copy build output to nginx folder
+COPY --from=build /app/build /usr/share/nginx/html
+
+# Copy nginx config (for React routing support)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Expose web port
+EXPOSE 80
+
+# Start nginx server
+CMD ["nginx", "-g", "daemon off;"]
